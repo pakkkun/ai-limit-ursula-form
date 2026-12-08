@@ -15,7 +15,7 @@ The same project also targets unlimited Envenomed Needle and Phosphorous Dart: n
 
 ## Status
 
-Work in progress. Do not treat source builds as a tested release until the in-game checklist in `MODLOG.md` is complete.
+Work in progress. The fire-form selection and hold/release cycle passed a manual in-game smoke test. Unlimited throwables are built but still need their in-game check. Do not treat this as a finished release.
 
 ## Build requirements
 
@@ -33,7 +33,13 @@ If the game is installed elsewhere:
 .\build.ps1 -GameDir 'D:\SteamLibrary\steamapps\common\AI Limit'
 ```
 
-The DLL is written to `artifacts/UrsulaForm.dll`. Manual installation means copying that DLL to the game's `Mods` folder. Remove it to disable the mod.
+The DLL is written to `artifacts/UrsulaForm.dll`. Close the game, then build and deploy with:
+
+```powershell
+.\deploy.ps1
+```
+
+The deploy script refuses to replace a loaded DLL and never stops the game automatically. Manual installation means copying that DLL to the game's `Mods` folder. Remove it to disable the mod.
 
 ## Safety and content
 

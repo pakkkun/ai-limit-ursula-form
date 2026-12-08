@@ -32,6 +32,7 @@ namespace UrsulaForm
             _instance = this;
             HarmonyInstance.PatchAll(typeof(UrsulaFormMod).Assembly);
             LoggerInstance.Msg("Ursula Fire Form 0.1.0 initialized. 5 selects; hold Ctrl to maintain.");
+            LoggerInstance.Msg("Infinite throwables enabled for Envenomed Needle (11) and Phosphorous Dart (12).");
         }
 
         public override void OnUpdate()

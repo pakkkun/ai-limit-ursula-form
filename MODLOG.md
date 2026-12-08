@@ -124,3 +124,21 @@ Phase 2:
 - Async generation token предотвращает прикрепление поздно загруженного VFX после выхода. Scene unload/deinit вызывают cleanup.
 - DLL скопирована в `Mods/UrsulaForm.dll` для startup/loading проверки. Функциональная проверка кнопок, HUD, VFX, hide/show и throwables ещё не заявлена как пройденная.
 - `um publish check projects/ai-limit --game <install>`: source-only lint `0 failures`; игровых ресурсов/декомпилов в проекте нет. Предупреждение только об абсолютном пути в документации recon.
+
+### Ручной smoke test формы и новый референс
+
+- Пользователь сам проверил форму в игре. `MelonLoader/Logs/26-12-8_15-21-17.log` подтверждает выбор через 5 и серию enter/exit циклов (`15:26:43–15:27:05`) без exception.
+- С зажатым Ctrl Arrisa невидима; виден контур/след от VFX. На отпускании модель возвращается. Это первая **ручная функциональная** проверка, не автоматический input test.
+- Новый reference `C:\Users\zer0puck\Videos\2026-12-08 15-28-29.mp4` (93.93 s, 1920x1080, 60 fps) показывает боевое использование Ursula. Контактные листы проверены покадрово с шагом 1 s.
+- Принятое визуальное решение: не добавлять постоянное огненное тело и не оставлять модель видимой. У босса тело исчезает, а огонь обозначает исчезновение/появление; отличие формы игрока — свободное движение и выбор конечной точки.
+
+### Infinite throwables implementation
+
+- Точные ID: Envenomed Needle `11` (`ThrowPoisonDart`, type 18, action 1768), Phosphorous Dart `12` (`ThrowFireDart`, type 19, action 1769). Не использовать config section base=15/16 или unrelated ID 3.
+- Найден родной `GameDef.ItemDefine.IsInfinite`: consumption path (включая inlined scheduled callback) его проверяет, а `ItemInfo.GetCountInfo*()` возвращает пустую строку.
+- `ItemInfo.get_Define` postfix выставляет `IsInfinite=true` только для 11/12; shared definitions других предметов не меняются.
+- `BackPackManager.GetItemInfo` postfix возвращает cached fallback с ItemCount=1 только для missing/depleted 11/12. Fallback не вставляется в ItemDic и не сохраняется; 1 нужна лишь для native zero-count gate и не отображается.
+- `UI_UsePropTip.Show` prefix подставляет тот же fallback для menu-use при нуле; продажи, хранение, crafting и обычный `DeductItem` не патчатся.
+- `Info_Item.ShowCount` postfix очищает Carrying/Storage numeric text только у 11/12; shared roots не выключаются.
+- Release build с этими четырьмя узкими Harmony hooks успешен. Функциональная проверка предметов ещё не выполнялась.
+- Попытка скопировать новую DLL во время пользовательского запуска не удалась из-за file lock; старая DLL в Mods не повреждена. Процесс не завершался. `deploy.ps1` теперь намеренно отказывается работать, пока AI-LIMIT запущен, и не убивает процесс.
